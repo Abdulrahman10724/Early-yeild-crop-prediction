@@ -1,0 +1,7 @@
+nasa_power/
+soilgrids/
+build_dataset.py
+download_all.py
+ecocrop_4crops.csv
+FAOSTAT_data_en_10-14-2026.csv
+locations.csv
