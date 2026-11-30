@@ -47,19 +47,6 @@ def show():
     with right:
         st_lottie(utils.load_lottie("plant_grow.json"), height=190, key="home_plant")
 
-    # ---- stat cards (computed from the data)
-    st.write("")
-    utils.count_up_cards([
-        {"icon": "🌍", "value": df["country"].nunique(), "label": "Countries", "color": utils.DARK_GREEN},
-        {"icon": "🌱", "value": df["crop"].nunique(), "label": "Crops", "color": utils.FRESH_GREEN},
-        {"icon": "📍", "value": len(locs), "label": "Locations", "color": utils.WHEAT_GOLD},
-        {"icon": "🧾", "value": len(df), "label": "Records (country · crop · year)", "color": utils.SOIL_BROWN},
-    ])
-    st.caption(
-        f"Years {int(df['year'].min())}–{int(df['year'].max())} after cleaning and creating the "
-        "previous-year yield feature (the first year of every country-crop pair is used only as a lag)."
-    )
-
     # ---- map + three parts
     c1, c2 = st.columns([3, 2])
     with c1:
@@ -78,40 +65,50 @@ def show():
         st.plotly_chart(fig, width="stretch")
     with c2:
         st.subheader("🧩 Three parts")
-        st.markdown(
-            """
-            <div class="agri-card delay1"><h4>📈 1. Regression</h4>
-              <p>Predict country-level crop yield (t/ha) from last year's yield, season climate,
-                 soil and crop suitability. Random Forest, Linear Regression, Decision Tree.</p></div>
-            <div class="agri-card gold delay2"><h4>🏷️ 2. Classification</h4>
-              <p>Label the yield High / Medium / Low. Thresholds are the 33rd and 66th percentile of
-                 each country-crop pair, from train years only.</p></div>
-            <div class="agri-card soil delay3"><h4>🏆 3. Recommendation</h4>
-              <p>Rank crops for a country and year:
-                 score = 0.6 × relative yield + 0.4 × suitability.</p></div>
-            """,
-            unsafe_allow_html=True,
-        )
+        steps = [
+            ("📈", "Regression", "Predict country-level crop yield (t/ha) from last year's yield, season "
+             "climate, soil and crop suitability. Random Forest, Linear Regression, Decision Tree."),
+            ("🏷️", "Classification", "Label the yield High / Medium / Low. Thresholds are the 33rd and 66th "
+             "percentile of each country-crop pair, from train years only."),
+            ("🏆", "Recommendation", "Rank crops for a country and year: "
+             "score = 0.6 × relative yield + 0.4 × suitability."),
+        ]
+        html = '<div class="steps">'
+        for i, (icon, title, text) in enumerate(steps):
+            html += (f'<div class="step-item" style="animation-delay:{i * 0.15}s">'
+                     f'<div class="step-dot">{icon}</div>'
+                     f'<div class="step-body"><div class="step-num">Part {i + 1}</div>'
+                     f'<h4>{title}</h4><p>{text}</p></div></div>')
+        html += '</div>'
+        st.markdown(html, unsafe_allow_html=True)
 
-    # ---- data sources + team
+    # ---- data sources: flip cards (hover to see what each source gives)
     st.subheader("📚 Data sources")
-    s1, s2, s3, s4 = st.columns(4)
+    st.caption("Hover over a card to see what it gives the model.")
     sources = [
-        (s1, "🌾 FAOSTAT", "Crop yield and harvested area per country and year.", ""),
-        (s2, "🛰️ NASA POWER", "Growing-season rain, mean / max / min temperature, solar radiation.", "gold"),
-        (s3, "🟤 SoilGrids", "Soil pH, clay, sand, silt, organic carbon at one location per country-crop.", "soil"),
-        (s4, "📖 Ecocrop (FAO)", "Optimal and absolute temperature and pH ranges of each crop.", "dark"),
+        ("🌾", "FAOSTAT", "Crop yield", "Crop yield and harvested area per country and year."),
+        ("🛰️", "NASA POWER", "Season climate", "Growing-season rain, mean / max / min temperature, solar radiation."),
+        ("🟤", "SoilGrids", "Soil", "Soil pH, clay, sand, silt, organic carbon at one location per country-crop."),
+        ("📖", "Ecocrop (FAO)", "Crop needs", "Optimal and absolute temperature and pH ranges of each crop."),
     ]
-    for col, title, text, cls in sources:
-        with col:
-            st.markdown(f'<div class="agri-card {cls}"><h4>{title}</h4><p>{text}</p></div>',
-                        unsafe_allow_html=True)
+    html = '<div class="flip-grid">'
+    for i, (icon, title, short, text) in enumerate(sources):
+        html += (f'<div class="flip" style="animation-delay:{i * 0.1}s"><div class="flip-inner">'
+                 f'<div class="flip-front"><div class="flip-icon">{icon}</div><div class="flip-title">{title}</div>'
+                 f'<span>{short}</span></div>'
+                 f'<div class="flip-back"><div class="flip-title">{title}</div><p>{text}</p></div>'
+                 f'</div></div>')
+    html += '</div>'
+    st.markdown(html, unsafe_allow_html=True)
 
+    # ---- team
     st.subheader("👥 Team")
-    t1, t2 = st.columns(2)
-    with t1:
-        st.markdown('<div class="agri-card"><h4>Abdul Rahman</h4><p>25K-2508</p></div>', unsafe_allow_html=True)
-    with t2:
-        st.markdown('<div class="agri-card gold"><h4>Shahmir Shahid</h4><p>25K-2510</p></div>',
-                    unsafe_allow_html=True)
+    team = [("Abdul Rahman", "25K-2508"), ("Shahmir Shahid", "25K-2510")]
+    html = '<div class="team-grid">'
+    for name, roll in team:
+        initials = "".join(w[0] for w in name.split())
+        html += (f'<div class="member"><div class="avatar">{initials}</div>'
+                 f'<div><h4>{name}</h4><p>{roll}</p></div></div>')
+    html += '</div>'
+    st.markdown(html, unsafe_allow_html=True)
     st.caption("Introduction to Data Science · FAST University Karachi")
