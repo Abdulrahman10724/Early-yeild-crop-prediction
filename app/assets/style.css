@@ -1,0 +1,94 @@
+/* Agriculture theme: dark green, fresh green, wheat gold, soil brown on a light background */
+:root {
+  --dark: #1b5e20;
+  --fresh: #43a047;
+  --gold: #e4b648;
+  --soil: #6d4c41;
+  --bg: #f7f9f2;
+}
+
+.stApp { background: var(--bg); }
+.block-container { padding-top: 3.6rem; max-width: 1250px; }
+h1, h2, h3 { color: var(--dark); }
+
+/* fade-in / slide-up for cards */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.agri-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 14px rgba(27, 94, 32, .10);
+  border-left: 6px solid var(--fresh);
+  animation: slideUp .7s ease both;
+  margin-bottom: 14px;
+  height: 100%;
+}
+.agri-card h4 { margin: 0 0 6px 0; color: var(--dark); }
+.agri-card p  { margin: 0; color: #4a564b; }
+.agri-card.gold  { border-left-color: var(--gold); }
+.agri-card.soil  { border-left-color: var(--soil); }
+.agri-card.dark  { border-left-color: var(--dark); }
+.delay1 { animation-delay: .1s; }
+.delay2 { animation-delay: .2s; }
+.delay3 { animation-delay: .3s; }
+
+/* home banner */
+.banner {
+  background: linear-gradient(120deg, var(--dark) 0%, var(--fresh) 70%, var(--gold) 140%);
+  border-radius: 22px;
+  padding: 26px 30px;
+  color: #fff;
+  animation: fadeIn .9s ease both;
+}
+.banner h1 { color: #fff; margin: 0; font-size: 2.3rem; }
+.banner p  { color: #eef7e9; font-size: 1.1rem; margin: 8px 0 0 0; }
+.banner .tag {
+  display: inline-block; background: rgba(255,255,255,.18); border-radius: 20px;
+  padding: 3px 12px; margin-top: 12px; font-size: .9rem;
+}
+
+/* class badges */
+.badge {
+  display: inline-block; padding: 8px 22px; border-radius: 30px; font-weight: 800;
+  font-size: 1.3rem; color: #fff; animation: slideUp .6s ease both;
+}
+.badge.High   { background: var(--fresh); }
+.badge.Medium { background: #f9a825; }
+.badge.Low    { background: #c62828; }
+
+/* recommendation ranking cards */
+.rank-card {
+  background: #fff; border-radius: 18px; padding: 16px 20px; margin-bottom: 14px;
+  box-shadow: 0 4px 14px rgba(27, 94, 32, .10); animation: slideUp .7s ease both;
+}
+.rank-card .title { font-size: 1.35rem; font-weight: 800; color: var(--dark); }
+.rank-card .stats { color: #4a564b; margin: 6px 0 10px 0; }
+.score-bar { background: #e8efe3; border-radius: 10px; height: 14px; overflow: hidden; }
+.score-fill {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, var(--fresh), var(--gold));
+  animation: grow 1.2s ease both;
+  transform-origin: left;
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* small info / caveat box */
+.note {
+  background: #fff8e1; border-left: 5px solid var(--gold); border-radius: 10px;
+  padding: 10px 14px; color: #5d4b1f; margin: 8px 0 14px 0; animation: fadeIn .8s ease both;
+}
+
+/* methodology flow */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 18px 0; }
+.flow .step {
+  background: #fff; border: 2px solid var(--fresh); color: var(--dark); border-radius: 14px;
+  padding: 10px 16px; font-weight: 700; animation: slideUp .6s ease both;
+}
+.flow .arrow { color: var(--gold); font-size: 1.6rem; font-weight: 800; }
+
+.footer { color: #7a857b; font-size: .85rem; text-align: center; margin-top: 30px; }
