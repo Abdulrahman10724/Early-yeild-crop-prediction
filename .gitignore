@@ -4,4 +4,6 @@ build_dataset.py
 download_all.py
 ecocrop_4crops.csv
 FAOSTAT_data_en_10-14-2026.csv
+FAOSTAT_data_en_10-14(new)-2026.csv
 locations.csv
+download_soil.py
