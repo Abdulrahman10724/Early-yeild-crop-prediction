@@ -7,3 +7,7 @@ textColor = "#1f2d20"
 
 [server]
 headless = true
+
+[client]
+# hides the developer "Deploy" button and menu in the top-right corner (cleaner for the presentation)
+toolbarMode = "minimal"

@@ -108,15 +108,7 @@ def show():
     st.markdown("##### 🌦️ Season climate")
     s = st.columns(5)
     climate = {}
-    slider_cfg = [
-        ("season_rain_mm", "Rain (mm)", 0.0, max(hist["season_rain_mm"].max() * 1.5, 50.0), 5.0),
-        ("season_t2m", "Mean temp (°C)", hist["season_t2m"].min() - 5, hist["season_t2m"].max() + 5, 0.1),
-        ("season_tmax", "Max temp (°C)", hist["season_tmax"].min() - 5, hist["season_tmax"].max() + 5, 0.1),
-        ("season_tmin", "Min temp (°C)", hist["season_tmin"].min() - 5, hist["season_tmin"].max() + 5, 0.1),
-        ("season_solar", "Solar (MJ/m²/day)", hist["season_solar"].min() * 0.7, hist["season_solar"].max() * 1.3,
-         0.1),
-    ]
-    for i, (col, label, lo, hi, step) in enumerate(slider_cfg):
+    for i, (col, label, lo, hi, step) in enumerate(utils.climate_slider_config(hist)):
         with s[i]:
             climate[col] = st.slider(label, min_value=float(round(lo, 1)), max_value=float(round(hi, 1)),
                                      value=float(round(avg[col], 1)), step=step, key=col + "_" + pair_key)

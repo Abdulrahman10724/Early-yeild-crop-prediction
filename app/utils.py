@@ -154,12 +154,34 @@ def crops_of_country(df, country):
     return sorted(df[df["country"] == country]["crop"].unique())
 
 
-def recommend(model, df, country, year, w1=0.6, w2=0.4):
-    """Notebook's recommend(). For a year after the data ends, a scenario is built
-    with average climate and the latest actual yield as prev_yield."""
+def climate_slider_config(hist):
+    """(column, label, min, max, step) for the climate sliders, based on a pair's history."""
+    return [
+        ("season_rain_mm", "Rain (mm)", 0.0, max(hist["season_rain_mm"].max() * 1.5, 50.0), 5.0),
+        ("season_t2m", "Mean temp (°C)", hist["season_t2m"].min() - 5, hist["season_t2m"].max() + 5, 0.1),
+        ("season_tmax", "Max temp (°C)", hist["season_tmax"].min() - 5, hist["season_tmax"].max() + 5, 0.1),
+        ("season_tmin", "Min temp (°C)", hist["season_tmin"].min() - 5, hist["season_tmin"].max() + 5, 0.1),
+        ("season_solar", "Solar (MJ/m²/day)", hist["season_solar"].min() * 0.7, hist["season_solar"].max() * 1.3,
+         0.1),
+    ]
+
+
+RECOMMEND_COLS = ["Crop", "Predicted yield (t/ha)", "Relative yield", "Suitability", "Score"]
+EXTRA_COLS = ["Previous yield (t/ha)", "Temp suitability", "pH suitability", "Class"]
+
+
+def recommend(model, df, country, year, w1=0.6, w2=0.4, scenario=None):
+    """Notebook's recommend(), plus a few extra columns for the UI (previous yield,
+    the two suitabilities and the High/Medium/Low class).
+
+    Year with data: uses the real rows, exactly like the notebook.
+    Future year: scenario = {crop: (prev_yield, climate_dict)} from the user's answers;
+    a crop missing from it gets average climate and its latest actual yield."""
     rf = model["rf"]
     features = model["features"]
     crop_median = model["crop_median"]
+    if scenario is None:
+        scenario = {}
 
     rows = df[(df["country"] == country) & (df["year"] == year)]
     result = []
@@ -171,21 +193,31 @@ def recommend(model, df, country, year, w1=0.6, w2=0.4):
             rel_yield = pred / crop_median[r["crop"]]
             suit = (r["temp_suit"] + r["ph_suit"]) / 2
             score = w1 * rel_yield + w2 * suit
-            result.append([r["crop"], round(pred, 2), round(rel_yield, 2), round(suit, 2), round(score, 2)])
+            cls = classify_yield(model, country, r["crop"], pred)[0]
+            result.append([r["crop"], round(pred, 2), round(rel_yield, 2), round(suit, 2), round(score, 2),
+                           r["prev_yield"], r["temp_suit"], r["ph_suit"], cls])
     else:
-        # future year: scenario with average climate
+        # future year: built from the user's answers (or defaults)
         for crop in crops_of_country(df, country):
-            hist = pair_history(df, country, crop)
-            prev = float(hist["yield_tonnes_ha"].iloc[-1])
-            x = build_feature_row(features, country, crop, year, prev, average_climate(df, country, crop),
+            if crop in scenario:
+                prev, climate = scenario[crop]
+            else:
+                hist = pair_history(df, country, crop)
+                prev = float(hist["yield_tonnes_ha"].iloc[-1])
+                climate = average_climate(df, country, crop)
+            x = build_feature_row(features, country, crop, year, prev, climate,
                                   get_soil(df, country, crop), get_eco(df, crop))
             pred = rf.predict(x)[0]
+            temp_suit = x["temp_suit"].iloc[0]
+            ph_suit = x["ph_suit"].iloc[0]
             rel_yield = pred / crop_median[crop]
-            suit = (x["temp_suit"].iloc[0] + x["ph_suit"].iloc[0]) / 2
+            suit = (temp_suit + ph_suit) / 2
             score = w1 * rel_yield + w2 * suit
-            result.append([crop, round(pred, 2), round(rel_yield, 2), round(suit, 2), round(score, 2)])
+            cls = classify_yield(model, country, crop, pred)[0]
+            result.append([crop, round(pred, 2), round(rel_yield, 2), round(suit, 2), round(score, 2),
+                           prev, temp_suit, ph_suit, cls])
 
-    table = pd.DataFrame(result, columns=["Crop", "Predicted yield (t/ha)", "Relative yield", "Suitability", "Score"])
+    table = pd.DataFrame(result, columns=RECOMMEND_COLS + EXTRA_COLS)
     return table.sort_values("Score", ascending=False).reset_index(drop=True)
 
 

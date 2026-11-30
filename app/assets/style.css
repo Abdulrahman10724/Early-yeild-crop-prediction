@@ -57,6 +57,7 @@ h1, h2, h3 { color: var(--dark); }
   display: inline-block; padding: 8px 22px; border-radius: 30px; font-weight: 800;
   font-size: 1.3rem; color: #fff; animation: slideUp .6s ease both;
 }
+.badge.small  { font-size: .8rem; padding: 3px 12px; margin-left: 8px; vertical-align: middle; }
 .badge.High   { background: var(--fresh); }
 .badge.Medium { background: #f9a825; }
 .badge.Low    { background: #c62828; }
