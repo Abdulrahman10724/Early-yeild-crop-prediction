@@ -5,6 +5,37 @@ import streamlit as st
 import utils
 
 
+BASE_MS = 1500  # 1x speed: one year every 1.5 seconds
+
+
+def add_speed_buttons(fig):
+    """Replace plotly's default play/pause with play buttons at 0.25x, 0.5x, 1x and 2x speed."""
+    buttons = []
+    for label, speed in [("0.25x", 0.25), ("0.5x", 0.5), ("1x", 1), ("2x", 2)]:
+        ms = int(BASE_MS / speed)
+        buttons.append(dict(
+            label="▶ " + label, method="animate",
+            args=[None, {"frame": {"duration": ms, "redraw": False},
+                         "transition": {"duration": int(ms * 0.6), "easing": "cubic-in-out"},
+                         "fromcurrent": True, "mode": "immediate"}],
+        ))
+    buttons.append(dict(
+        label="⏸ Pause", method="animate",
+        args=[[None], {"frame": {"duration": 0, "redraw": False}, "transition": {"duration": 0},
+                       "mode": "immediate"}],
+    ))
+    # assign (not update_layout) so plotly's own play/stop buttons are replaced, not merged
+    fig.layout.updatemenus = [dict(
+        type="buttons", direction="right", showactive=True, buttons=buttons,
+        x=0, y=1.13, xanchor="left", yanchor="top", pad=dict(r=6, t=0),
+        bgcolor="#e8f5e9", bordercolor=utils.FRESH_GREEN, font=dict(color=utils.DARK_GREEN, size=12),
+    )]
+    # moving the slider by hand also glides smoothly
+    if fig.layout.sliders:
+        fig.layout.sliders[0].transition = {"duration": 400, "easing": "cubic-in-out"}
+        fig.layout.sliders[0].currentvalue = {"prefix": "Year: ", "font": {"color": utils.DARK_GREEN, "size": 15}}
+
+
 def show():
     df = utils.load_data()
     st.header("🔎 Data Explorer")
@@ -37,7 +68,7 @@ def show():
     st.plotly_chart(fig, width="stretch")
 
     # ---- climate vs yield with a year animation
-    st.subheader("🌦️ Climate vs yield (press ▶ to animate through the years)")
+    st.subheader("🌦️ Climate vs yield (press a ▶ speed to play the years)")
     var = st.radio("Climate variable", ["season_rain_mm", "season_t2m", "season_solar"], horizontal=True,
                    format_func=lambda c: utils.NICE_NAMES[c])
     a = df[df["crop"].isin(sel_crops)].sort_values("year")
@@ -50,7 +81,8 @@ def show():
         labels={var: utils.NICE_NAMES[var], "yield_tonnes_ha": "Yield (t/ha)", "crop": "Crop"},
     )
     fig.update_traces(marker=dict(size=11, line=dict(width=1, color="white")))
-    fig.update_layout(height=470, plot_bgcolor="white")
+    fig.update_layout(height=520, plot_bgcolor="white", margin=dict(t=70))
+    add_speed_buttons(fig)
     st.plotly_chart(fig, width="stretch")
 
     # ---- heatmap + boxplot
